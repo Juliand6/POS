@@ -65,3 +65,45 @@ button:hover {
     padding: 12px 0;
     border-bottom: 1px solid #ddd;
 }
+
+.categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.categories button {
+    padding: 12px 20px;
+    background-color: #475569;
+}
+
+.categories button:hover {
+    background-color: #334155;
+}
+
+.cart-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.quantity-controls button {
+    padding: 8px 12px;
+    font-size: 16px;
+}
+
+.remove-btn {
+    background-color: #dc2626;
+}
+
+.remove-btn:hover {
+    background-color: #b91c1c;
+}
