@@ -20,14 +20,12 @@
 
             <div class="categories">
                 <button onclick="renderProducts('All')">All</button>
-                <button onclick="renderProducts('Bowling')">Bowling</button>
                 <button onclick="renderProducts('Food')">Food</button>
                 <button onclick="renderProducts('Drinks')">Drinks</button>
                 <button onclick="renderProducts('Snacks')">Snacks</button>
             </div>
 
             <div class="product-grid" id="product-grid"></div>
-
         </section>
 
         <section class="cart">
@@ -35,12 +33,115 @@
 
             <ul id="cart-items"></ul>
 
-            <h3>Subtotal: $<span id="total">0.00</span></h3>
+            <div class="order-summary">
 
-            <button onclick="clearCart()">Clear Order</button>
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>$<span id="subtotal">0.00</span></span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Tax</span>
+                    <span>$<span id="tax">0.00</span></span>
+                </div>
+
+                <div class="summary-row grand-total">
+                    <strong>Total</strong>
+                    <strong>$<span id="total">0.00</span></strong>
+                </div>
+
+            </div>
+
+            <button onclick="clearCart()">
+                Clear Order
+            </button>
+
+            <button id="checkout-btn"
+                class="checkout-btn"
+                onclick="openCheckout()"
+                disabled>
+                Checkout
+            </button>
+
         </section>
 
     </main>
+
+    <dialog id="checkout-dialog">
+
+        <h2>Checkout</h2>
+
+        <h3>
+            Order Total: $
+            <span id="checkout-total">0.00</span>
+        </h3>
+
+        <h4>Payment Method</h4>
+
+        <div class="payment-methods">
+            <button onclick="selectPayment('Cash')">Cash</button>
+            <button onclick="selectPayment('Debit')">Debit</button>
+            <button onclick="selectPayment('Credit')">Credit</button>
+        </div>
+
+        <p>
+            Selected method:
+            <strong id="selected-payment">Cash</strong>
+        </p>
+
+        <div id="cash-section">
+
+            <p>
+                Cash Amount Due: $
+                <span id="cash-due">0.00</span>
+            </p>
+
+            <label for="cash-received">
+                Cash Received ($)
+            </label>
+
+            <input
+                id="cash-received"
+                type="number"
+                min="0"
+                step="0.05"
+                oninput="calculateChange()"
+            >
+
+            <div class="cash-buttons">
+                <button onclick="setCash(5)">$5</button>
+                <button onclick="setCash(10)">$10</button>
+                <button onclick="setCash(20)">$20</button>
+                <button onclick="setCash(50)">$50</button>
+                <button onclick="setCash(100)">$100</button>
+            </div>
+
+            <h3>
+                Change: $
+                <span id="change">0.00</span>
+            </h3>
+
+        </div>
+
+        <p id="payment-message"></p>
+
+        <div class="checkout-actions">
+
+            <button onclick="closeCheckout()">
+                Cancel
+            </button>
+
+            <button
+                id="confirm-payment-btn"
+                class="checkout-btn"
+                onclick="confirmPayment()"
+                disabled>
+                Test Payment
+            </button>
+
+        </div>
+
+    </dialog>
 
     <script src="script.js"></script>
 

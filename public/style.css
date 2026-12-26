@@ -107,3 +107,104 @@ button:hover {
 .remove-btn:hover {
     background-color: #b91c1c;
 }
+
+
+.order-summary {
+    border-top: 2px solid #ddd;
+    padding-top: 15px;
+    margin-bottom: 20px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.grand-total {
+    font-size: 26px;
+    border-top: 1px solid #ddd;
+    padding-top: 15px;
+}
+
+.checkout-btn {
+    background-color: #16a34a;
+}
+
+.checkout-btn:hover {
+    background-color: #15803d;
+}
+
+.cart .checkout-btn {
+    width: 100%;
+    margin-top: 10px;
+}
+
+button:disabled,
+button:disabled:hover {
+    background-color: #9ca3af;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+dialog {
+    width: 500px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    border: none;
+    border-radius: 15px;
+    padding: 25px;
+}
+
+dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.payment-methods {
+    display: flex;
+    gap: 10px;
+}
+
+.payment-methods button {
+    flex: 1;
+    padding: 15px;
+}
+
+#cash-received {
+    width: 100%;
+    padding: 15px;
+    font-size: 24px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.cash-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cash-buttons button {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    background-color: #475569;
+}
+
+.checkout-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.checkout-actions button {
+    flex: 1;
+}
+
+#payment-message {
+    font-size: 14px;
+    color: #475569;
+    min-height: 20px;
+}

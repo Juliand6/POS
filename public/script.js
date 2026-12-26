@@ -2,6 +2,10 @@
 let products = [];
 let cart = [];
 
+const TAX_RATE = 0.13;
+
+let selectedPayment = "Cash";
+
 async function loadProducts() {
     try {
         const response = await fetch("/api/products");
@@ -96,48 +100,301 @@ function clearCart() {
 }
 
 
+
 function updateCart() {
+
     const cartItems = document.getElementById("cart-items");
-    const totalElement = document.getElementById("total");
 
     cartItems.innerHTML = "";
 
-    let total = 0;
-
     cart.forEach(item => {
+
         const li = document.createElement("li");
 
         const lineTotal = item.price * item.quantity;
 
-        li.innerHTML = `
-            <div class="cart-item">
-                <strong>${item.name}</strong>
+        const container = document.createElement("div");
+        container.className = "cart-item";
 
-                <span>$${(lineTotal / 100).toFixed(2)}</span>
+        const name = document.createElement("strong");
+        name.textContent = item.name;
 
-                <div class="quantity-controls">
-                    <button onclick="changeQuantity(${item.id}, -1)">-</button>
+        const price = document.createElement("span");
+        price.textContent = formatMoney(lineTotal);
 
-                    <span>${item.quantity}</span>
+        const controls = document.createElement("div");
+        controls.className = "quantity-controls";
 
-                    <button onclick="changeQuantity(${item.id}, 1)">+</button>
+        const minusButton = document.createElement("button");
+        minusButton.textContent = "-";
+        minusButton.onclick = () => changeQuantity(item.id, -1);
 
-                    <button class="remove-btn"
-                        onclick="removeItem(${item.id})">
-                        Remove
-                    </button>
-                </div>
-            </div>
-        `;
+        const quantity = document.createElement("span");
+        quantity.textContent = item.quantity;
+
+        const plusButton = document.createElement("button");
+        plusButton.textContent = "+";
+        plusButton.onclick = () => changeQuantity(item.id, 1);
+
+        const removeButton = document.createElement("button");
+        removeButton.textContent = "Remove";
+        removeButton.className = "remove-btn";
+        removeButton.onclick = () => removeItem(item.id);
+
+        controls.append(
+            minusButton,
+            quantity,
+            plusButton,
+            removeButton
+        );
+
+        container.append(name, price, controls);
+
+        li.appendChild(container);
 
         cartItems.appendChild(li);
 
-        total += lineTotal;
     });
 
-    totalElement.textContent = (total / 100).toFixed(2);
+    const totals = calculateTotals();
+
+    document.getElementById("subtotal").textContent =
+        (totals.subtotal / 100).toFixed(2);
+
+    document.getElementById("tax").textContent =
+        (totals.tax / 100).toFixed(2);
+
+    document.getElementById("total").textContent =
+        (totals.total / 100).toFixed(2);
+
+    document.getElementById("checkout-btn").disabled =
+        cart.length === 0;
+}
+
+function formatMoney(cents) {
+    return `$${(cents / 100).toFixed(2)}`;
+}
+
+
+function calculateTotals() {
+
+    const subtotal = cart.reduce((sum, item) => {
+        return sum + item.price * item.quantity;
+    }, 0);
+
+    const tax = Math.round(subtotal * TAX_RATE);
+
+    const total = subtotal + tax;
+
+    const cashTotal = Math.round(total / 5) * 5;
+
+    return {
+        subtotal,
+        tax,
+        total,
+        cashTotal
+    };
+}
+
+
+function openCheckout() {
+
+    if (cart.length === 0) {
+        return;
+    }
+
+    const totals = calculateTotals();
+
+    document.getElementById("checkout-total").textContent =
+        (totals.total / 100).toFixed(2);
+
+    document.getElementById("cash-due").textContent =
+        (totals.cashTotal / 100).toFixed(2);
+
+    document.getElementById("cash-received").value = "";
+
+    document.getElementById("checkout-dialog").showModal();
+
+    selectPayment("Cash");
+}
+
+function closeCheckout() {
+
+    document.getElementById("checkout-dialog").close();
+
+}
+
+
+function selectPayment(method) {
+
+    selectedPayment = method;
+
+    document.getElementById("selected-payment").textContent =
+        method;
+
+    const cashSection = document.getElementById("cash-section");
+
+    const paymentMessage = document.getElementById("payment-message");
+
+    const confirmButton =
+        document.getElementById("confirm-payment-btn");
+
+    if (method === "Cash") {
+
+        cashSection.style.display = "block";
+
+        confirmButton.textContent = "Test Cash Payment";
+
+        calculateChange();
+
+    } else {
+
+        cashSection.style.display = "none";
+
+        paymentMessage.textContent =
+            "Simulation only. Charge the external terminal in the real system.";
+
+        confirmButton.textContent =
+            "Simulate " + method + " Approval";
+
+        confirmButton.disabled = false;
+    }
+}
+
+
+function getCashReceived() {
+
+    const value =
+        document.getElementById("cash-received").value.trim();
+
+    if (!/^\d+(\.\d{1,2})?$/.test(value)) {
+        return null;
+    }
+
+    const [dollars, cents = ""] = value.split(".");
+
+    const amount =
+        Number(dollars) * 100 +
+        Number(cents.padEnd(2, "0"));
+
+    if (!Number.isSafeInteger(amount) || amount < 0) {
+        return null;
+    }
+
+    return amount;
+}
+
+function calculateChange() {
+
+    const totals = calculateTotals();
+
+    const cashReceived = getCashReceived();
+
+    const changeElement = document.getElementById("change");
+
+    const paymentMessage = document.getElementById("payment-message");
+
+    const confirmButton =
+        document.getElementById("confirm-payment-btn");
+
+    if (cashReceived === null ||
+        cashReceived < totals.cashTotal ||
+        cashReceived % 5 !== 0) {
+
+        changeElement.textContent = "0.00";
+
+        paymentMessage.textContent =
+            "Enter sufficient cash in 5-cent increments.";
+
+        confirmButton.disabled = true;
+
+        return;
+    }
+
+    const change = cashReceived - totals.cashTotal;
+
+    changeElement.textContent =
+        (change / 100).toFixed(2);
+
+    paymentMessage.textContent = "Sufficient cash received.";
+
+    confirmButton.disabled = false;
+}
+
+function setCash(amount) {
+
+    document.getElementById("cash-received").value = amount;
+
+    calculateChange();
+}
+
+
+function confirmPayment() {
+
+    if (cart.length === 0) {
+        return;
+    }
+
+    const totals = calculateTotals();
+
+    let cashReceived = null;
+    let change = null;
+
+    const amountDue = selectedPayment === "Cash"
+        ? totals.cashTotal
+        : totals.total;
+
+    if (selectedPayment === "Cash") {
+
+        cashReceived = getCashReceived();
+
+        if (cashReceived === null ||
+            cashReceived < amountDue ||
+            cashReceived % 5 !== 0) {
+
+            return;
+        }
+
+        change = cashReceived - amountDue;
+    }
+
+    const transaction = {
+
+        items: cart.map(item => ({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity
+        })),
+
+        subtotal: totals.subtotal,
+
+        tax: totals.tax,
+
+        total: totals.total,
+
+        roundingAdjustment: amountDue - totals.total,
+
+        amountDue: amountDue,
+
+        paymentMethod: selectedPayment,
+
+        cashReceived: cashReceived,
+
+        change: change,
+
+        createdAt: new Date().toISOString()
+
+    };
+
+    console.log("Simulated transaction:", transaction);
+
+    alert("Test payment complete. No real sale has been saved.");
+
+    closeCheckout();
+
+    clearCart();
 }
 
 loadProducts();
 updateCart();
-
