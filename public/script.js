@@ -1,16 +1,25 @@
 
-const products = [
-    { id: 1, name: "Pizza", price: 500, category: "Food" },
-    { id: 2, name: "Hot Dog", price: 400, category: "Food" },
-    { id: 3, name: "Fries", price: 550, category: "Food" },
-    { id: 4, name: "Pop", price: 300, category: "Drinks" },
-    { id: 5, name: "Water", price: 200, category: "Drinks" },
-    { id: 6, name: "Chips", price: 250, category: "Snacks" },
-    { id: 7, name: "Chocolate Bar", price: 250, category: "Snacks" }
-];
-
+let products = [];
 let cart = [];
 
+async function loadProducts() {
+    try {
+        const response = await fetch("/api/products");
+
+        if (!response.ok) {
+            throw new Error("Failed to load products");
+        }
+
+        products = await response.json();
+
+        renderProducts();
+
+    } catch (error) {
+        console.error(error);
+        document.getElementById("product-grid").textContent =
+            "Unable to load products.";
+    }
+}
 
 function renderProducts(category = "All") {
     const productGrid = document.getElementById("product-grid");
@@ -128,4 +137,7 @@ function updateCart() {
 
     totalElement.textContent = (total / 100).toFixed(2);
 }
+
+loadProducts();
+updateCart();
 
