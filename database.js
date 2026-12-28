@@ -63,4 +63,42 @@ if (productCount.count === 0) {
     }
 }
 
+db.exec(`
+    CREATE TABLE IF NOT EXISTS transactions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        request_id TEXT NOT NULL UNIQUE,
+        request_data TEXT NOT NULL,
+        subtotal INTEGER NOT NULL CHECK(subtotal >= 0),
+        tax INTEGER NOT NULL CHECK(tax >= 0),
+        total INTEGER NOT NULL,
+        rounding_adjustment INTEGER NOT NULL,
+        amount_due INTEGER NOT NULL,
+        payment_method TEXT NOT NULL
+            CHECK(payment_method IN ('Cash', 'Debit', 'Credit')),
+        cash_received INTEGER,
+        change_due INTEGER,
+        created_at TEXT NOT NULL
+    ) STRICT;
+
+    CREATE TABLE IF NOT EXISTS transaction_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        transaction_id INTEGER NOT NULL,
+        product_id INTEGER NOT NULL,
+        product_name TEXT NOT NULL,
+        unit_price INTEGER NOT NULL CHECK(unit_price >= 0),
+        quantity INTEGER NOT NULL CHECK(quantity > 0),
+        line_total INTEGER NOT NULL,
+
+        FOREIGN KEY (transaction_id)
+            REFERENCES transactions(id),
+
+        FOREIGN KEY (product_id)
+            REFERENCES products(id)
+    ) STRICT;
+
+    CREATE INDEX IF NOT EXISTS idx_transaction_items
+        ON transaction_items(transaction_id);
+`);
+
+
 module.exports = db;

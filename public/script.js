@@ -7,6 +7,7 @@ const TAX_RATE = 0.13;
 
 let isProcessingPayment = false;
 let selectedPayment = "Cash";
+let pendingCheckout = null;
 
 async function loadProducts() {
     try {
@@ -222,7 +223,7 @@ function openCheckout() {
 
 function closeCheckout() {
 
-    if (isProcessingPayment) {
+    if (isProcessingPayment || pendingCheckout) {
         return;
     }
 
@@ -335,50 +336,58 @@ function setCash(amount) {
 
 
 
+
 async function confirmPayment() {
 
     if (cart.length === 0 || isProcessingPayment) {
         return;
     }
 
-    const totals = calculateTotals();
+    if (!pendingCheckout) {
 
-    const amountDue = selectedPayment === "Cash"
-        ? totals.cashTotal
-        : totals.total;
+        const totals = calculateTotals();
 
-    const cashReceived = selectedPayment === "Cash"
-        ? getCashReceived()
-        : null;
+        const amountDue = selectedPayment === "Cash"
+            ? totals.cashTotal
+            : totals.total;
 
-    if (selectedPayment === "Cash") {
+        const cashReceived = selectedPayment === "Cash"
+            ? getCashReceived()
+            : null;
 
-        if (cashReceived === null ||
-            cashReceived < amountDue ||
-            cashReceived % 5 !== 0) {
+        if (selectedPayment === "Cash" &&
+            (cashReceived === null ||
+             cashReceived < amountDue ||
+             cashReceived % 5 !== 0)) {
 
             return;
         }
+
+        pendingCheckout = {
+
+            requestId: crypto.randomUUID(),
+
+            items: cart.map(item => ({
+                id: item.id,
+                quantity: item.quantity
+            })),
+
+            paymentMethod: selectedPayment,
+
+            cashReceived,
+
+            expectedAmountDue: amountDue
+        };
     }
 
-    const checkoutData = {
-
-        items: cart.map(item => ({
-            id: item.id,
-            quantity: item.quantity
-        })),
-
-        paymentMethod: selectedPayment,
-
-        cashReceived: cashReceived,
-
-        expectedAmountDue: amountDue
-    };
-
-    const dialog = document.getElementById("checkout-dialog");
+    const dialog =
+        document.getElementById("checkout-dialog");
 
     const paymentMessage =
         document.getElementById("payment-message");
+
+    const confirmButton =
+        document.getElementById("confirm-payment-btn");
 
     const controls =
         dialog.querySelectorAll("button, input");
@@ -389,7 +398,7 @@ async function confirmPayment() {
         control.disabled = true;
     });
 
-    paymentMessage.textContent = "Processing checkout...";
+    paymentMessage.textContent = "Saving transaction...";
 
     try {
 
@@ -401,22 +410,29 @@ async function confirmPayment() {
                 "Content-Type": "application/json"
             },
 
-            body: JSON.stringify(checkoutData)
+            body: JSON.stringify(pendingCheckout)
         });
 
         const result = await response.json();
 
         if (!response.ok || !result.success) {
 
+            if (response.status === 400) {
+                pendingCheckout = null;
+            }
+
             throw new Error(
                 result.error || "Checkout failed."
             );
         }
 
-        console.log("Server transaction:", result.transaction);
+        console.log("Saved transaction:", result.transaction);
+
+        pendingCheckout = null;
 
         alert(
-            "Test checkout successful. No real sale has been saved."
+            `Test transaction #${result.transaction.id} saved.\n` +
+            `Amount: ${formatMoney(result.transaction.amountDue)}`
         );
 
         dialog.close();
@@ -427,21 +443,38 @@ async function confirmPayment() {
 
         console.error(error);
 
-        alert("Checkout failed: " + error.message);
+        if (pendingCheckout) {
+
+            paymentMessage.textContent =
+                "Sale status uncertain. Retry the same checkout. " +
+                "Do not collect payment again.";
+
+        } else {
+
+            alert("Checkout rejected: " + error.message);
+        }
 
     } finally {
 
         isProcessingPayment = false;
 
         controls.forEach(control => {
-            control.disabled = false;
+            control.disabled = pendingCheckout !== null;
         });
 
-        if (dialog.open) {
+        if (dialog.open && pendingCheckout) {
+
+            confirmButton.disabled = false;
+
+            confirmButton.textContent = "Retry Checkout";
+
+        } else if (dialog.open) {
+
             selectPayment(selectedPayment);
         }
     }
 }
+
 
 
 loadProducts();
