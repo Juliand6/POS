@@ -4,6 +4,8 @@ let cart = [];
 
 const TAX_RATE = 0.13;
 
+
+let isProcessingPayment = false;
 let selectedPayment = "Cash";
 
 async function loadProducts() {
@@ -220,8 +222,11 @@ function openCheckout() {
 
 function closeCheckout() {
 
-    document.getElementById("checkout-dialog").close();
+    if (isProcessingPayment) {
+        return;
+    }
 
+    document.getElementById("checkout-dialog").close();
 }
 
 
@@ -329,24 +334,24 @@ function setCash(amount) {
 }
 
 
-function confirmPayment() {
 
-    if (cart.length === 0) {
+async function confirmPayment() {
+
+    if (cart.length === 0 || isProcessingPayment) {
         return;
     }
 
     const totals = calculateTotals();
 
-    let cashReceived = null;
-    let change = null;
-
     const amountDue = selectedPayment === "Cash"
         ? totals.cashTotal
         : totals.total;
 
-    if (selectedPayment === "Cash") {
+    const cashReceived = selectedPayment === "Cash"
+        ? getCashReceived()
+        : null;
 
-        cashReceived = getCashReceived();
+    if (selectedPayment === "Cash") {
 
         if (cashReceived === null ||
             cashReceived < amountDue ||
@@ -354,47 +359,98 @@ function confirmPayment() {
 
             return;
         }
-
-        change = cashReceived - amountDue;
     }
 
-    const transaction = {
+    const checkoutData = {
 
         items: cart.map(item => ({
             id: item.id,
-            name: item.name,
-            price: item.price,
             quantity: item.quantity
         })),
-
-        subtotal: totals.subtotal,
-
-        tax: totals.tax,
-
-        total: totals.total,
-
-        roundingAdjustment: amountDue - totals.total,
-
-        amountDue: amountDue,
 
         paymentMethod: selectedPayment,
 
         cashReceived: cashReceived,
 
-        change: change,
-
-        createdAt: new Date().toISOString()
-
+        expectedAmountDue: amountDue
     };
 
-    console.log("Simulated transaction:", transaction);
+    const dialog = document.getElementById("checkout-dialog");
 
-    alert("Test payment complete. No real sale has been saved.");
+    const paymentMessage =
+        document.getElementById("payment-message");
 
-    closeCheckout();
+    const controls =
+        dialog.querySelectorAll("button, input");
 
-    clearCart();
+    isProcessingPayment = true;
+
+    controls.forEach(control => {
+        control.disabled = true;
+    });
+
+    paymentMessage.textContent = "Processing checkout...";
+
+    try {
+
+        const response = await fetch("/api/checkout", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(checkoutData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.error || "Checkout failed."
+            );
+        }
+
+        console.log("Server transaction:", result.transaction);
+
+        alert(
+            "Test checkout successful. No real sale has been saved."
+        );
+
+        dialog.close();
+
+        clearCart();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Checkout failed: " + error.message);
+
+    } finally {
+
+        isProcessingPayment = false;
+
+        controls.forEach(control => {
+            control.disabled = false;
+        });
+
+        if (dialog.open) {
+            selectPayment(selectedPayment);
+        }
+    }
 }
+
 
 loadProducts();
 updateCart();
+
+document.getElementById("checkout-dialog")
+    .addEventListener("cancel", event => {
+
+        if (isProcessingPayment) {
+            event.preventDefault();
+        }
+    });
