@@ -208,3 +208,126 @@ dialog::backdrop {
     color: #475569;
     min-height: 20px;
 }
+
+
+.navigation {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.navigation a {
+    color: white;
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+}
+
+.navigation a:hover {
+    background-color: #334e68;
+}
+
+.navigation a.active {
+    background-color: #2563eb;
+}
+
+.history-container {
+    padding: 25px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.stat-card p {
+    color: #64748b;
+    margin: 0;
+}
+
+.stat-card h2 {
+    margin-bottom: 0;
+}
+
+.history-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.history-filters input,
+.history-filters select {
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.history-filters input {
+    flex: 1;
+    min-width: 180px;
+}
+
+.history-filters button {
+    padding: 12px 20px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.transactions-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+.transactions-table th,
+.transactions-table td {
+    text-align: left;
+    padding: 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.transactions-table th {
+    background-color: #20354c;
+    color: white;
+}
+
+.transactions-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.small-button {
+    padding: 8px 16px;
+    font-size: 14px;
+}
+
+.receipt {
+    font-family: monospace;
+    background-color: #f8fafc;
+    padding: 20px;
+    line-height: 1.6;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .history-container {
+        padding: 15px;
+    }
+}

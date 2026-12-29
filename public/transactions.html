@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Bowling Alley POS</h1>
+
+        <nav class="navigation">
+            <a href="/">Register</a>
+            <a href="/transactions.html" class="active">
+                Transactions
+            </a>
+        </nav>
+    </header>
+
+    <main class="history-container">
+
+        <h2>Transaction History</h2>
+
+        <p>Development mode — simulated sales</p>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <p>Sales (filtered)</p>
+                <h2 id="total-sales">$0.00</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Transactions</p>
+                <h2 id="transaction-count">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Average Sale</p>
+                <h2 id="average-sale">$0.00</h2>
+            </div>
+
+        </div>
+
+        <div class="history-filters">
+
+            <input
+                id="transaction-search"
+                type="search"
+                placeholder="Search transaction ID..."
+                oninput="renderTransactions()"
+            >
+
+            <select
+                id="payment-filter"
+                onchange="renderTransactions()"
+            >
+                <option value="All">All Payments</option>
+                <option value="Cash">Cash</option>
+                <option value="Debit">Debit</option>
+                <option value="Credit">Credit</option>
+            </select>
+
+            <button onclick="loadTransactions()">
+                Refresh
+            </button>
+
+        </div>
+
+        <p id="history-message"></p>
+
+        <div class="table-container">
+
+            <table class="transactions-table">
+
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Date and Time</th>
+                        <th>Payment Method</th>
+                        <th>Amount Paid</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="transaction-table-body">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+    <dialog id="receipt-dialog">
+
+        <h2>Transaction Details</h2>
+
+        <div id="receipt-content"></div>
+
+        <button onclick="closeReceipt()">
+            Close
+        </button>
+
+    </dialog>
+
+    <script src="transactions.js"></script>
+
+</body>
+</html>
