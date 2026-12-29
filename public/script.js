@@ -4,7 +4,6 @@ let cart = [];
 
 const TAX_RATE = 0.13;
 
-
 let isProcessingPayment = false;
 let selectedPayment = "Cash";
 let pendingCheckout = null;
@@ -337,6 +336,7 @@ function setCash(amount) {
 
 
 
+
 async function confirmPayment() {
 
     if (cart.length === 0 || isProcessingPayment) {
@@ -392,6 +392,28 @@ async function confirmPayment() {
     const controls =
         dialog.querySelectorAll("button, input");
 
+    const shouldPrint =
+        document.getElementById("auto-print-receipt").checked;
+
+    let receiptWindow = null;
+
+    // Open the window during the button click to avoid
+    // browser popup restrictions after an asynchronous request.
+    if (shouldPrint) {
+
+        receiptWindow = window.open(
+            "",
+            "_blank",
+            "width=450,height=700"
+        );
+
+        if (receiptWindow) {
+
+            receiptWindow.document.body.textContent =
+                "Waiting for transaction confirmation...";
+        }
+    }
+
     isProcessingPayment = true;
 
     controls.forEach(control => {
@@ -399,6 +421,8 @@ async function confirmPayment() {
     });
 
     paymentMessage.textContent = "Saving transaction...";
+
+    let savedTransaction = null;
 
     try {
 
@@ -426,22 +450,17 @@ async function confirmPayment() {
             );
         }
 
-        console.log("Saved transaction:", result.transaction);
+        savedTransaction = result.transaction;
 
         pendingCheckout = null;
-
-        alert(
-            `Test transaction #${result.transaction.id} saved.\n` +
-            `Amount: ${formatMoney(result.transaction.amountDue)}`
-        );
-
-        dialog.close();
-
-        clearCart();
 
     } catch (error) {
 
         console.error(error);
+
+        if (receiptWindow && !receiptWindow.closed) {
+            receiptWindow.close();
+        }
 
         if (pendingCheckout) {
 
@@ -473,9 +492,50 @@ async function confirmPayment() {
             selectPayment(selectedPayment);
         }
     }
+
+    if (!savedTransaction) {
+        return;
+    }
+
+    // The transaction is already saved.
+    // Printing errors must not cause the sale to be retried.
+    dialog.close();
+
+    clearCart();
+
+    if (shouldPrint && receiptWindow && !receiptWindow.closed) {
+
+        try {
+
+            receiptWindow.location.href =
+                `/receipt.html?id=${savedTransaction.id}&autoPrint=true`;
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(
+                `Transaction #${savedTransaction.id} saved, ` +
+                "but receipt printing could not be opened."
+            );
+        }
+
+    } else {
+
+        let message =
+            `Test transaction #${savedTransaction.id} saved.\n` +
+            `Amount: ${formatMoney(savedTransaction.amountDue)}`;
+
+        if (shouldPrint) {
+
+            message +=
+                "\nPrinting window unavailable. " +
+                "Reprint from transaction history.";
+        }
+
+        alert(message);
+    }
 }
-
-
 
 loadProducts();
 updateCart();

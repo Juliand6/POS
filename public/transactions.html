@@ -95,19 +95,34 @@
 
     </main>
 
-    <dialog id="receipt-dialog">
 
-        <h2>Transaction Details</h2>
+<dialog id="receipt-dialog">
 
-        <div id="receipt-content"></div>
+    <h2>Transaction Details</h2>
+
+    <div id="receipt-content"></div>
+
+    <div class="receipt-actions">
 
         <button onclick="closeReceipt()">
             Close
         </button>
 
-    </dialog>
+        <button
+            class="checkout-btn"
+            onclick="printSelectedReceipt()">
 
-    <script src="transactions.js"></script>
+            Print Receipt
+
+        </button>
+
+    </div>
+
+</dialog>
+
+
+    <script src="receipt.js"></script>
+<script src="transactions.js"></script>
 
 </body>
 </html>

@@ -1,5 +1,6 @@
 
 let transactions = [];
+let selectedTransactionId = null;
 
 async function loadTransactions() {
 
@@ -189,93 +190,43 @@ async function viewTransaction(id) {
     }
 }
 
+
 function renderReceipt(transaction) {
+
+    selectedTransactionId = transaction.id;
 
     const receiptContent =
         document.getElementById("receipt-content");
 
-    receiptContent.innerHTML = "";
-
-    const lines = [];
-
-    lines.push("BOWLING ALLEY POS");
-    lines.push("TEST RECEIPT");
-    lines.push("--------------------------------");
-    lines.push(`Transaction #${transaction.id}`);
-    lines.push(formatDate(transaction.createdAt));
-    lines.push("--------------------------------");
-
-    transaction.items.forEach(item => {
-
-        lines.push(item.name);
-
-        lines.push(
-            `${item.quantity} x ${formatMoney(item.price)}` +
-            ` = ${formatMoney(item.lineTotal)}`
-        );
-    });
-
-    lines.push("--------------------------------");
-
-    lines.push(
-        `Subtotal: ${formatMoney(transaction.subtotal)}`
+    receiptContent.replaceChildren(
+        generateReceipt(transaction)
     );
-
-    lines.push(
-        `Tax: ${formatMoney(transaction.tax)}`
-    );
-
-    lines.push(
-        `Total: ${formatMoney(transaction.total)}`
-    );
-
-    if (transaction.roundingAdjustment !== 0) {
-
-        lines.push(
-            `Rounding: ${formatMoney(
-                transaction.roundingAdjustment
-            )}`
-        );
-    }
-
-    lines.push(
-        `Amount Paid: ${formatMoney(transaction.amountDue)}`
-    );
-
-    lines.push("--------------------------------");
-
-    lines.push(
-        `Payment: ${transaction.paymentMethod}`
-    );
-
-    if (transaction.paymentMethod === "Cash") {
-
-        lines.push(
-            `Cash Received: ${formatMoney(
-                transaction.cashReceived
-            )}`
-        );
-
-        lines.push(
-            `Change: ${formatMoney(transaction.change)}`
-        );
-    }
-
-    lines.push("--------------------------------");
-    lines.push("Thank you!");
-
-    const receipt = document.createElement("pre");
-
-    receipt.className = "receipt";
-
-    receipt.textContent = lines.join("\n");
-
-    receiptContent.appendChild(receipt);
 }
+
 
 function closeReceipt() {
 
     document.getElementById("receipt-dialog").close();
+
+    selectedTransactionId = null;
 }
+
+function printSelectedReceipt() {
+
+    if (!selectedTransactionId) {
+        return;
+    }
+
+    const printWindow = window.open(
+        `/receipt.html?id=${selectedTransactionId}&autoPrint=true`,
+        "_blank",
+        "width=450,height=700"
+    );
+
+    if (!printWindow) {
+        alert("Please allow popups to print receipts.");
+    }
+}
+
 
 loadTransactions();
