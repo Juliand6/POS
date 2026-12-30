@@ -13,6 +13,13 @@ const {
 } = require("./products");
 
 const {
+    getInventory,
+    updateInventorySettings,
+    adjustStock,
+    getInventoryMovements
+} = require("./inventory");
+
+const {
     saveTransaction,
     getTransaction,
     getTransactions
@@ -257,6 +264,74 @@ app.put("/api/admin/categories/:id", (req, res) => {
         handleProductError(error, res);
     }
 });
+
+
+// Retrieve inventory
+app.get("/api/admin/inventory", (req, res) => {
+
+    try {
+
+        res.json(getInventory());
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
+// Configure inventory tracking
+app.put("/api/admin/inventory/:id/settings", (req, res) => {
+
+    try {
+
+        const id = parseId(req.params.id);
+
+        res.json(
+            updateInventorySettings(id, req.body)
+        );
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
+// Restock or adjust inventory
+app.post("/api/admin/inventory/:id/adjust", (req, res) => {
+
+    try {
+
+        const id = parseId(req.params.id);
+
+        res.json(
+            adjustStock(id, req.body)
+        );
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
+// Retrieve inventory movement history
+app.get("/api/admin/inventory/movements", (req, res) => {
+
+    try {
+
+        const productId = req.query.productId === undefined
+            ? null
+            : parseId(req.query.productId);
+
+        res.json(
+            getInventoryMovements(productId)
+        );
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
 
 
 app.listen(PORT, "127.0.0.1", () => {

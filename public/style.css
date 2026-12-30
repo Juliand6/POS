@@ -619,3 +619,139 @@ dialog::backdrop {
         flex: 1;
     }
 }
+
+/* Inventory management */
+
+.inventory-stats {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.status-low,
+.status-out {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.status-low {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.status-out {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.inventory-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.inventory-form label {
+    font-weight: bold;
+}
+
+.inventory-form input:not([type="checkbox"]),
+.inventory-form select,
+.inventory-form textarea {
+    width: 100%;
+    padding: 14px;
+    font-family: inherit;
+    font-size: 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.inventory-form textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+#opening-stock-section label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.stock-preview {
+    background-color: #f0fdf4;
+    color: #166534;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 22px;
+}
+
+.positive-stock {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.negative-stock {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+.secondary-btn {
+    background-color: #475569;
+}
+
+.secondary-btn:hover {
+    background-color: #334155;
+}
+
+.wide-dialog {
+    width: 1000px;
+    max-width: 95vw;
+}
+
+.wide-dialog > button {
+    margin-top: 20px;
+}
+
+.register-product {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 110px;
+}
+
+.register-product small {
+    font-size: 12px;
+    font-weight: normal;
+}
+
+.register-low-stock {
+    color: #fde68a;
+    font-weight: bold !important;
+}
+
+.product-out-of-stock {
+    opacity: 0.6;
+}
+
+#inventory-message,
+#settings-message,
+#adjustment-message,
+#movements-message {
+    color: #475569;
+    font-size: 14px;
+}
+
+@media (max-width: 900px) {
+
+    .inventory-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+
+    .inventory-stats {
+        grid-template-columns: 1fr;
+    }
+}

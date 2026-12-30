@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Bowling Alley POS</h1>
+
+        <nav class="navigation">
+            <a href="/">Register</a>
+            <a href="/transactions.html">Transactions</a>
+            <a href="/products.html">Products</a>
+            <a href="/inventory.html" class="active">Inventory</a>
+        </nav>
+    </header>
+
+    <main class="history-container">
+
+        <div class="page-heading">
+            <h2>Inventory Management</h2>
+
+            <div class="page-actions">
+
+                <button onclick="loadInventory()">
+                    Refresh
+                </button>
+
+                <button onclick="openMovements()">
+                    Movement History
+                </button>
+
+            </div>
+        </div>
+
+        <div class="stats-grid inventory-stats">
+
+            <div class="stat-card">
+                <p>Tracked Products</p>
+                <h2 id="tracked-count">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Units</p>
+                <h2 id="total-units">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Low Stock</p>
+                <h2 id="low-stock-count">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Out of Stock</p>
+                <h2 id="out-of-stock-count">0</h2>
+            </div>
+
+        </div>
+
+        <div class="history-filters">
+
+            <input
+                type="search"
+                id="inventory-search"
+                placeholder="Search products..."
+                oninput="renderInventory()"
+            >
+
+            <select id="inventory-filter"
+                onchange="renderInventory()">
+
+                <option value="All">All Products</option>
+                <option value="Tracked">Tracked</option>
+                <option value="Untracked">Untracked</option>
+                <option value="Low">Low Stock</option>
+                <option value="Out">Out of Stock</option>
+
+            </select>
+
+        </div>
+
+        <p id="inventory-message" role="status"></p>
+
+        <div class="table-container">
+
+            <table class="transactions-table">
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Stock</th>
+                        <th>Low Stock At</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="inventory-table-body"></tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+    <!-- Inventory settings -->
+
+    <dialog id="inventory-settings-dialog">
+
+        <h2>Inventory Settings</h2>
+
+        <h3 id="settings-product-name"></h3>
+
+        <form id="inventory-settings-form"
+            class="inventory-form">
+
+            <label class="print-option">
+
+                <input type="checkbox" id="track-stock"
+                    onchange="updateSettingsFields()">
+
+                Enable inventory tracking
+
+            </label>
+
+            <div id="opening-stock-section">
+
+                <label for="opening-stock">
+                    Current Physical Stock
+                </label>
+
+                <input
+                    type="number"
+                    id="opening-stock"
+                    min="0"
+                    max="1000000"
+                    step="1"
+                >
+
+            </div>
+
+            <label for="low-stock-threshold">
+                Low Stock Threshold
+            </label>
+
+            <input
+                type="number"
+                id="low-stock-threshold"
+                min="0"
+                max="1000000"
+                step="1"
+                required
+            >
+
+            <p id="settings-message" role="status"></p>
+
+            <div class="checkout-actions">
+
+                <button type="button"
+                    onclick="closeInventoryDialog('inventory-settings-dialog')">
+                    Cancel
+                </button>
+
+                <button type="submit" class="checkout-btn">
+                    Save Settings
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- Stock adjustment -->
+
+    <dialog id="stock-adjustment-dialog">
+
+        <h2>Adjust Stock</h2>
+
+        <h3 id="adjustment-product-name"></h3>
+
+        <p>
+            Current Stock:
+            <strong id="adjustment-current-stock"></strong>
+        </p>
+
+        <form id="stock-adjustment-form"
+            class="inventory-form">
+
+            <label for="adjustment-type">
+                Adjustment Type
+            </label>
+
+            <select id="adjustment-type"
+                onchange="updateAdjustmentPreview()">
+
+                <option value="Restock">Restock</option>
+                <option value="Increase">Manual Increase</option>
+                <option value="Decrease">Manual Decrease</option>
+
+            </select>
+
+            <label for="adjustment-quantity">
+                Quantity
+            </label>
+
+            <input
+                type="number"
+                id="adjustment-quantity"
+                min="1"
+                max="1000000"
+                step="1"
+                oninput="updateAdjustmentPreview()"
+                required
+            >
+
+            <label for="adjustment-note">
+                Reason / Notes
+            </label>
+
+            <textarea
+                id="adjustment-note"
+                maxlength="300"
+                placeholder="Delivery, damaged items, stock correction..."
+                required
+            ></textarea>
+
+            <div class="stock-preview">
+
+                New Stock:
+                <strong id="adjustment-new-stock">0</strong>
+
+            </div>
+
+            <p id="adjustment-message" role="status"></p>
+
+            <div class="checkout-actions">
+
+                <button type="button"
+                    onclick="closeInventoryDialog('stock-adjustment-dialog')">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                    id="save-adjustment-btn"
+                    class="checkout-btn">
+
+                    Save Adjustment
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- Movement history -->
+
+    <dialog id="movements-dialog" class="wide-dialog">
+
+        <h2>Inventory Movement History</h2>
+
+        <p id="movements-message" role="status"></p>
+
+        <div class="table-container">
+
+            <table class="transactions-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Type</th>
+                        <th>Change</th>
+                        <th>Before</th>
+                        <th>After</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+
+                <tbody id="movements-table-body"></tbody>
+
+            </table>
+
+        </div>
+
+        <button class="small-button"
+            onclick="closeInventoryDialog('movements-dialog')">
+            Close
+        </button>
+
+    </dialog>
+
+    <script src="inventory.js"></script>
+
+</body>
+</html>

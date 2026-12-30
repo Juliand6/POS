@@ -65,40 +65,114 @@ async function refreshRegisterProducts() {
 }
 
 
-function renderProducts(category = "All") {
-    const productGrid = document.getElementById("product-grid");
 
-    productGrid.innerHTML = "";
+function renderProducts(category = "All") {
+
+    const productGrid =
+        document.getElementById("product-grid");
+
+    productGrid.replaceChildren();
 
     const filteredProducts = products.filter(product => {
-        return category === "All" || product.category === category;
+
+        return category === "All" ||
+            product.category === category;
     });
 
     filteredProducts.forEach(product => {
+
         const button = document.createElement("button");
 
-        button.textContent =
-            `${product.name} - $${(product.price / 100).toFixed(2)}`;
+        button.className = "register-product";
+
+        const name = document.createElement("strong");
+
+        name.textContent = product.name;
+
+        const price = document.createElement("span");
+
+        price.textContent = formatMoney(product.price);
+
+        button.append(name, price);
+
+        if (product.track_stock) {
+
+            const stock = document.createElement("small");
+
+            if (product.stock_quantity === 0) {
+
+                stock.textContent = "Out of stock";
+
+                button.disabled = true;
+
+                button.classList.add("product-out-of-stock");
+
+            } else if (
+                product.stock_quantity <= product.low_stock_threshold
+            ) {
+
+                stock.textContent =
+                    `Low stock: ${product.stock_quantity}`;
+
+                stock.className = "register-low-stock";
+
+            } else {
+
+                stock.textContent =
+                    `${product.stock_quantity} available`;
+            }
+
+            button.appendChild(stock);
+        }
 
         button.onclick = () => addToCart(product.id);
 
         productGrid.appendChild(button);
     });
+
+    if (filteredProducts.length === 0) {
+        productGrid.textContent = "No available products.";
+    }
 }
 
 
+
+
 function addToCart(id) {
+
+    if (isProcessingPayment || pendingCheckout) return;
+
     const product = products.find(item => item.id === id);
 
-    if (!product) {
-        return;
-    }
+    if (!product) return;
 
     const existingItem = cart.find(item => item.id === id);
 
+    const currentQuantity = existingItem
+        ? existingItem.quantity
+        : 0;
+
+    if (currentQuantity >= 100) {
+
+        alert("Maximum quantity reached.");
+
+        return;
+    }
+
+    if (product.track_stock &&
+        currentQuantity + 1 > product.stock_quantity) {
+
+        alert(`Insufficient stock for ${product.name}.`);
+
+        return;
+    }
+
     if (existingItem) {
+
         existingItem.quantity++;
+
     } else {
+
         cart.push({
             id: product.id,
             name: product.name,
@@ -111,18 +185,33 @@ function addToCart(id) {
 }
 
 
-function changeQuantity(id, amount) {
-    const item = cart.find(item => item.id === id);
 
-    if (!item) {
+
+function changeQuantity(id, amount) {
+
+    if (isProcessingPayment || pendingCheckout) return;
+
+    if (amount === 1) {
+
+        addToCart(id);
+
         return;
     }
 
-    item.quantity += amount;
+    if (amount !== -1) return;
+
+    const item = cart.find(item => item.id === id);
+
+    if (!item) return;
+
+    item.quantity--;
 
     if (item.quantity <= 0) {
+
         removeItem(id);
+
     } else {
+
         updateCart();
     }
 }
@@ -540,6 +629,8 @@ async function confirmPayment() {
     dialog.close();
 
     clearCart();
+
+    loadProducts();
 
     if (shouldPrint && receiptWindow && !receiptWindow.closed) {
 

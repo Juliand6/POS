@@ -47,12 +47,19 @@ function buildOrder(items) {
 
     const orderItems = [];
 
+
 const findProduct = db.prepare(`
-    SELECT id, name, price
+    SELECT
+        id,
+        name,
+        price,
+        track_stock,
+        stock_quantity
     FROM products
     WHERE id = ?
     AND active = 1
 `);
+
 
     for (const item of items) {
 
@@ -63,6 +70,16 @@ const findProduct = db.prepare(`
         `Product ${item.id} is unavailable.`
     );
 }
+
+if (product.track_stock &&
+    item.quantity > product.stock_quantity) {
+
+    throw new Error(
+        `Insufficient stock for ${product.name}. ` +
+        `Available: ${product.stock_quantity}.`
+    );
+}
+
 
         const lineTotal = product.price * item.quantity;
 

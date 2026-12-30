@@ -1,6 +1,7 @@
 
 const db = require("./database");
 const { processCheckout } = require("./checkout");
+const { deductSaleStock } = require("./inventory");
 
 function saveTransaction(data) {
 
@@ -104,9 +105,11 @@ function saveTransaction(data) {
             );
         }
 
-        const saved = getTransaction(transactionId);
+ deductSaleStock(transactionId, transaction.items);
 
-        db.exec("COMMIT");
+const saved = getTransaction(transactionId);
+
+db.exec("COMMIT");
 
         return {
             transaction: saved,

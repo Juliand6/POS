@@ -134,4 +134,69 @@ db.exec(`
 `);
 
 
+// Inventory migration
+const inventoryColumns = db.prepare(
+    "PRAGMA table_info(products)"
+).all();
+
+if (!inventoryColumns.some(c => c.name === "track_stock")) {
+    db.exec(`
+        ALTER TABLE products
+        ADD COLUMN track_stock INTEGER NOT NULL DEFAULT 0
+        CHECK(track_stock IN (0, 1))
+    `);
+}
+
+if (!inventoryColumns.some(c => c.name === "stock_quantity")) {
+    db.exec(`
+        ALTER TABLE products
+        ADD COLUMN stock_quantity INTEGER NOT NULL DEFAULT 0
+        CHECK(stock_quantity >= 0)
+    `);
+}
+
+if (!inventoryColumns.some(c => c.name === "low_stock_threshold")) {
+    db.exec(`
+        ALTER TABLE products
+        ADD COLUMN low_stock_threshold INTEGER NOT NULL DEFAULT 5
+        CHECK(low_stock_threshold >= 0)
+    `);
+}
+
+// Inventory movement history
+db.exec(`
+    CREATE TABLE IF NOT EXISTS inventory_movements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        product_id INTEGER NOT NULL,
+        transaction_id INTEGER,
+        movement_type TEXT NOT NULL
+            CHECK(movement_type IN (
+                'Opening',
+                'Restock',
+                'Adjustment',
+                'Sale',
+                'Refund'
+            )),
+        quantity_change INTEGER NOT NULL,
+        previous_stock INTEGER NOT NULL,
+        new_stock INTEGER NOT NULL CHECK(new_stock >= 0),
+        note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+
+        FOREIGN KEY (product_id)
+            REFERENCES products(id),
+
+        FOREIGN KEY (transaction_id)
+            REFERENCES transactions(id)
+    ) STRICT;
+
+    CREATE INDEX IF NOT EXISTS idx_inventory_product
+        ON inventory_movements(product_id);
+
+    CREATE INDEX IF NOT EXISTS idx_inventory_transaction
+        ON inventory_movements(transaction_id);
+`);
+
+
+
 module.exports = db;
