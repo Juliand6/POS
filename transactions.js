@@ -165,22 +165,61 @@ function getTransaction(id) {
     };
 }
 
+
 function getTransactions() {
 
     return db.prepare(`
         SELECT
-            id,
-            subtotal,
-            tax,
-            total,
-            amount_due AS amountDue,
-            payment_method AS paymentMethod,
-            created_at AS createdAt
-        FROM transactions
-        ORDER BY id DESC
+            t.id,
+            t.subtotal,
+            t.tax,
+            t.total,
+            t.amount_due AS amountDue,
+            t.payment_method AS paymentMethod,
+            t.created_at AS createdAt,
+
+            COALESCE((
+                SELECT SUM(r.amount_due)
+                FROM refunds r
+                WHERE r.transaction_id = t.id
+            ), 0) AS refundedAmount,
+
+            CASE
+
+                WHEN EXISTS (
+                    SELECT 1 FROM refunds r
+                    WHERE r.transaction_id = t.id
+                    AND r.refund_type = 'Void'
+                )
+                THEN 'Voided'
+
+                WHEN NOT EXISTS (
+                    SELECT 1 FROM transaction_items ti
+                    WHERE ti.transaction_id = t.id
+                    AND ti.quantity > COALESCE((
+                        SELECT SUM(ri.quantity)
+                        FROM refund_items ri
+                        WHERE ri.transaction_item_id = ti.id
+                    ), 0)
+                )
+                THEN 'Refunded'
+
+                WHEN EXISTS (
+                    SELECT 1 FROM refunds r
+                    WHERE r.transaction_id = t.id
+                )
+                THEN 'Partially Refunded'
+
+                ELSE 'Completed'
+
+            END AS status
+
+        FROM transactions t
+        ORDER BY t.id DESC
         LIMIT 100
     `).all();
 }
+
 
 module.exports = {
     saveTransaction,

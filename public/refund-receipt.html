@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+    <title>Refund Receipt</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="receipt-page">
+
+    <div class="receipt-toolbar">
+
+        <button id="print-btn"
+            onclick="window.print()" disabled>
+
+            Print Refund Receipt
+
+        </button>
+
+        <button onclick="window.close()">
+            Close
+        </button>
+
+    </div>
+
+    <p id="receipt-status">Loading refund...</p>
+
+    <div id="refund-receipt-content"></div>
+
+    <script src="receipt.js"></script>
+    <script src="refund-receipt.js"></script>
+
+</body>
+</html>

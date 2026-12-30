@@ -198,5 +198,50 @@ db.exec(`
 `);
 
 
+db.exec(`
+    CREATE TABLE IF NOT EXISTS refunds (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        transaction_id INTEGER NOT NULL,
+        request_id TEXT NOT NULL UNIQUE,
+        request_data TEXT NOT NULL,
+        refund_type TEXT NOT NULL
+            CHECK(refund_type IN ('Refund', 'Void')),
+        reason TEXT NOT NULL,
+        subtotal INTEGER NOT NULL CHECK(subtotal >= 0),
+        tax INTEGER NOT NULL CHECK(tax >= 0),
+        total INTEGER NOT NULL CHECK(total >= 0),
+        rounding_adjustment INTEGER NOT NULL,
+        amount_due INTEGER NOT NULL CHECK(amount_due >= 0),
+        payment_method TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+
+        FOREIGN KEY (transaction_id)
+            REFERENCES transactions(id)
+    ) STRICT;
+
+    CREATE TABLE IF NOT EXISTS refund_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        refund_id INTEGER NOT NULL,
+        transaction_item_id INTEGER NOT NULL,
+        quantity INTEGER NOT NULL CHECK(quantity > 0),
+        line_total INTEGER NOT NULL CHECK(line_total >= 0),
+        restock INTEGER NOT NULL CHECK(restock IN (0, 1)),
+
+        FOREIGN KEY (refund_id)
+            REFERENCES refunds(id),
+
+        FOREIGN KEY (transaction_item_id)
+            REFERENCES transaction_items(id),
+
+        UNIQUE(refund_id, transaction_item_id)
+    ) STRICT;
+
+    CREATE INDEX IF NOT EXISTS idx_refunds_transaction
+        ON refunds(transaction_id);
+
+    CREATE INDEX IF NOT EXISTS idx_refund_items_original
+        ON refund_items(transaction_item_id);
+`);
+
 
 module.exports = db;

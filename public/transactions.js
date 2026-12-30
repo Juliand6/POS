@@ -84,12 +84,14 @@ function renderTransactions() {
 
         const row = document.createElement("tr");
 
-        const values = [
-            `#${transaction.id}`,
-            formatDate(transaction.createdAt),
-            transaction.paymentMethod,
-            formatMoney(transaction.amountDue)
-        ];
+                    const values = [
+                `#${transaction.id}`,
+                formatDate(transaction.createdAt),
+                transaction.paymentMethod,
+                formatMoney(transaction.amountDue),
+                formatMoney(transaction.refundedAmount || 0),
+                transaction.status
+            ];
 
         values.forEach(value => {
 
@@ -114,6 +116,25 @@ function renderTransactions() {
 
         actionCell.appendChild(viewButton);
 
+                const refundButton = document.createElement("button");
+
+        refundButton.textContent =
+            ["Refunded", "Voided"].includes(transaction.status)
+                ? "Refund History"
+                : "Refund / Void";
+
+        refundButton.className = "small-button remove-btn";
+
+        refundButton.style.marginLeft = "8px";
+
+        refundButton.onclick = () => {
+
+            window.location.href =
+                `/refunds.html?id=${transaction.id}`;
+        };
+
+        actionCell.appendChild(refundButton);
+
         row.appendChild(actionCell);
 
         tableBody.appendChild(row);
@@ -125,7 +146,7 @@ function renderTransactions() {
 
         const cell = document.createElement("td");
 
-        cell.colSpan = 5;
+        cell.colSpan = 7;
 
         cell.textContent = "No matching transactions.";
 
@@ -137,13 +158,17 @@ function renderTransactions() {
     updateStatistics(filteredTransactions);
 }
 
+
 function updateStatistics(filteredTransactions) {
 
     const count = filteredTransactions.length;
 
     const totalSales = filteredTransactions.reduce(
         (sum, transaction) => {
-            return sum + transaction.amountDue;
+
+            return sum +
+                transaction.amountDue -
+                (transaction.refundedAmount || 0);
         },
         0
     );
@@ -161,6 +186,7 @@ function updateStatistics(filteredTransactions) {
     document.getElementById("average-sale").textContent =
         formatMoney(averageSale);
 }
+
 
 async function viewTransaction(id) {
 

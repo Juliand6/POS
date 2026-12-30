@@ -25,6 +25,12 @@ const {
     getTransactions
 } = require("./transactions");
 
+const {
+    getRefund,
+    getRefundableTransaction,
+    saveRefund
+} = require("./refunds");
+
 const app = express();
 const PORT = 3000;
 
@@ -332,6 +338,68 @@ app.get("/api/admin/inventory/movements", (req, res) => {
     }
 });
 
+
+app.get("/api/transactions/:id/refundable", (req, res) => {
+
+    try {
+
+        const id = parseId(req.params.id);
+
+        res.json(getRefundableTransaction(id));
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
+app.post("/api/transactions/:id/refunds", (req, res) => {
+
+    try {
+
+        const id = parseId(req.params.id);
+
+        const result = saveRefund(id, req.body);
+
+        res.status(result.duplicate ? 200 : 201).json({
+            success: true,
+            simulation: true,
+            duplicate: result.duplicate,
+            refund: result.refund
+        });
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
+app.get("/api/refunds/:id", (req, res) => {
+
+    try {
+
+        const id = parseId(req.params.id);
+
+        const refund = getRefund(id);
+
+        if (!refund) {
+
+            return res.status(404).json({
+                error: "Refund not found."
+            });
+        }
+
+        // Exclude internal request information.
+        const { request_data, request_id, ...publicRefund } =
+            refund;
+
+        res.json(publicRefund);
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
 
 
 app.listen(PORT, "127.0.0.1", () => {

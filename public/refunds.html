@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+    <title>Refund Transaction</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Bowling Alley POS</h1>
+
+        <nav class="navigation">
+            <a href="/">Register</a>
+            <a href="/transactions.html" class="active">
+                Transactions
+            </a>
+            <a href="/products.html">Products</a>
+            <a href="/inventory.html">Inventory</a>
+        </nav>
+    </header>
+
+    <main class="history-container">
+
+        <h2 id="refund-title">Refund Transaction</h2>
+
+        <p>Development mode — simulated refunds only</p>
+
+        <p id="refund-status"></p>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <p>Original Amount</p>
+                <h2 id="original-amount">$0.00</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Already Refunded</p>
+                <h2 id="already-refunded">$0.00</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Remaining Amount</p>
+                <h2 id="remaining-amount">$0.00</h2>
+            </div>
+
+        </div>
+
+        <form id="refund-form" class="refund-form" hidden>
+
+            <div class="history-filters">
+
+                <select id="refund-type">
+                    <option value="Refund">Refund</option>
+                    <option value="Void">Void Entire Sale</option>
+                </select>
+
+                <button type="button" id="select-all-btn">
+                    Select All Remaining
+                </button>
+
+            </div>
+
+            <div class="table-container">
+
+                <table class="transactions-table">
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Purchased</th>
+                            <th>Refunded</th>
+                            <th>Available</th>
+                            <th>Refund Quantity</th>
+                            <th>Restock</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="refund-items"></tbody>
+
+                </table>
+
+            </div>
+
+            <label for="refund-reason">Reason</label>
+
+            <textarea
+                id="refund-reason"
+                maxlength="300"
+                placeholder="Enter the reason for the refund..."
+                required
+            ></textarea>
+
+            <div class="refund-summary">
+
+                <p>
+                    Subtotal:
+                    <strong id="refund-subtotal">$0.00</strong>
+                </p>
+
+                <p>
+                    Tax:
+                    <strong id="refund-tax">$0.00</strong>
+                </p>
+
+                <p>
+                    Cash Rounding:
+                    <strong id="refund-rounding">$0.00</strong>
+                </p>
+
+                <h2>
+                    Refund Amount:
+                    <span id="refund-total">$0.00</span>
+                </h2>
+
+                <p>
+                    Original Payment Method:
+                    <strong id="refund-payment-method"></strong>
+                </p>
+
+            </div>
+
+            <button
+                type="submit"
+                class="remove-btn"
+                id="confirm-refund-btn"
+                disabled>
+
+                Confirm Test Refund
+
+            </button>
+
+        </form>
+
+        <p id="refund-message" role="status"></p>
+
+        <h2>Refund History</h2>
+
+        <div class="table-container">
+
+            <table class="transactions-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Reason</th>
+                        <th>Amount</th>
+                        <th>Receipt</th>
+                    </tr>
+                </thead>
+
+                <tbody id="refund-history"></tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+    <script src="refunds.js"></script>
+
+</body>
+</html>
