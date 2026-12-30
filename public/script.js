@@ -8,24 +8,62 @@ let isProcessingPayment = false;
 let selectedPayment = "Cash";
 let pendingCheckout = null;
 
+
 async function loadProducts() {
+
     try {
-        const response = await fetch("/api/products");
+
+        const response = await fetch("/api/products", {
+            cache: "no-store"
+        });
 
         if (!response.ok) {
-            throw new Error("Failed to load products");
+            throw new Error("Failed to load products.");
         }
 
         products = await response.json();
 
+        renderCategories();
+
         renderProducts();
 
+        return true;
+
     } catch (error) {
+
         console.error(error);
-        document.getElementById("product-grid").textContent =
-            "Unable to load products.";
+
+        document.getElementById(
+            "product-grid"
+        ).textContent = "Unable to load products.";
+
+        return false;
     }
 }
+
+async function refreshRegisterProducts() {
+
+    if (isProcessingPayment || pendingCheckout) {
+        alert("Resolve the current checkout first.");
+        return;
+    }
+
+    if (cart.length > 0) {
+
+        const confirmed = confirm(
+            "Refreshing products will clear the current order. Continue?"
+        );
+
+        if (!confirmed) return;
+    }
+
+    const loaded = await loadProducts();
+
+    if (loaded) {
+        clearCart();
+    }
+}
+
 
 function renderProducts(category = "All") {
     const productGrid = document.getElementById("product-grid");
@@ -536,6 +574,57 @@ async function confirmPayment() {
         alert(message);
     }
 }
+
+
+function renderCategories() {
+
+    const container =
+        document.getElementById("category-buttons");
+
+    container.replaceChildren();
+
+    const categories = [
+        "All",
+        ...new Set(products.map(product => product.category))
+    ];
+
+    categories.forEach(category => {
+
+        const button = document.createElement("button");
+
+        button.textContent = category;
+
+        button.onclick = () => {
+
+            container.querySelectorAll("button")
+                .forEach(button => {
+                    button.classList.remove("active-category");
+                });
+
+            button.classList.add("active-category");
+
+            renderProducts(category);
+        };
+
+        if (category === "All") {
+            button.classList.add("active-category");
+        }
+
+        container.appendChild(button);
+    });
+}
+
+window.addEventListener("beforeunload", event => {
+
+    if (cart.length > 0 ||
+        pendingCheckout ||
+        isProcessingPayment) {
+
+        event.preventDefault();
+
+        event.returnValue = "";
+    }
+});
 
 loadProducts();
 updateCart();

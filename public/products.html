@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Bowling Alley POS</h1>
+
+        <nav class="navigation">
+            <a href="/">Register</a>
+            <a href="/transactions.html">Transactions</a>
+            <a href="/products.html" class="active">Products</a>
+        </nav>
+    </header>
+
+    <main class="history-container">
+
+        <div class="page-heading">
+
+            <h2>Product Management</h2>
+
+            <div class="page-actions">
+                <button onclick="openCategories()">
+                    Manage Categories
+                </button>
+
+                <button class="checkout-btn"
+                    onclick="openProductForm()">
+                    + Add Product
+                </button>
+            </div>
+
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total Products</p>
+                <h2 id="product-count">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Active Products</p>
+                <h2 id="active-count">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Categories</p>
+                <h2 id="category-count">0</h2>
+            </div>
+
+        </div>
+
+        <div class="history-filters">
+
+            <input
+                type="search"
+                id="product-search"
+                placeholder="Search products..."
+                oninput="renderProductTable()"
+            >
+
+            <select id="category-filter"
+                onchange="renderProductTable()">
+            </select>
+
+            <select id="status-filter"
+                onchange="renderProductTable()">
+
+                <option value="All">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+
+            </select>
+
+            <button onclick="loadManagementData()">
+                Refresh
+            </button>
+
+        </div>
+
+        <p id="management-message" role="status"></p>
+
+        <div class="table-container">
+
+            <table class="transactions-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="product-table-body"></tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+    <dialog id="product-dialog">
+
+        <h2 id="product-dialog-title">Add Product</h2>
+
+        <form id="product-form">
+
+            <label for="product-name">Product Name</label>
+
+            <input
+                id="product-name"
+                type="text"
+                maxlength="100"
+                required
+            >
+
+            <label for="product-price">Price ($)</label>
+
+            <input
+                id="product-price"
+                type="number"
+                min="0"
+                max="10000"
+                step="0.01"
+                required
+            >
+
+            <label for="product-category">Category</label>
+
+            <select id="product-category" required></select>
+
+            <p id="product-form-message" role="status"></p>
+
+            <div class="checkout-actions">
+
+                <button type="button"
+                    onclick="closeProductForm()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="checkout-btn">
+                    Save Product
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <dialog id="categories-dialog">
+
+        <h2>Manage Categories</h2>
+
+        <div id="category-list"></div>
+
+        <form id="category-form">
+
+            <h3>Add Category</h3>
+
+            <input
+                id="category-name"
+                type="text"
+                placeholder="Category name"
+                maxlength="50"
+                required
+            >
+
+            <button type="submit" class="checkout-btn">
+                Add Category
+            </button>
+
+        </form>
+
+        <p id="category-message" role="status"></p>
+
+        <button onclick="closeCategories()">
+            Close
+        </button>
+
+    </dialog>
+
+    <script src="products.js"></script>
+
+</body>
+</html>

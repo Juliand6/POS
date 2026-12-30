@@ -2,6 +2,15 @@
 const express = require("express");
 const path = require("path");
 const db = require("./database");
+const {
+    getProducts,
+    createProduct,
+    updateProduct,
+    setProductActive,
+    getCategories,
+    createCategory,
+    updateCategory
+} = require("./products");
 
 const {
     saveTransaction,
@@ -16,16 +25,12 @@ app.use(express.json({ limit: "32kb" }));
 
 app.use(express.static(path.join(__dirname, "public")));
 
+
 app.get("/api/products", (req, res) => {
 
     try {
 
-        const products = db.prepare(`
-            SELECT * FROM products
-            ORDER BY id
-        `).all();
-
-        res.json(products);
+        res.json(getProducts());
 
     } catch (error) {
 
@@ -36,6 +41,7 @@ app.get("/api/products", (req, res) => {
         });
     }
 });
+
 
 app.post("/api/checkout", (req, res) => {
 
@@ -118,6 +124,140 @@ app.get("/api/transactions/:id", (req, res) => {
         });
     }
 });
+
+
+function parseId(value) {
+
+    const id = Number(value);
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        throw new Error("Invalid ID.");
+    }
+
+    return id;
+}
+
+function handleProductError(error, res) {
+
+    if (error.code || error.constructor !== Error) {
+
+        console.error(error);
+
+        return res.status(500).json({
+            error: "An internal server error occurred."
+        });
+    }
+
+    res.status(400).json({
+        error: error.message
+    });
+}
+
+// Retrieve all products, including inactive products
+app.get("/api/admin/products", (req, res) => {
+
+    try {
+
+        res.json(getProducts(true));
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
+// Create product
+app.post("/api/admin/products", (req, res) => {
+
+    try {
+
+        const product = createProduct(req.body);
+
+        res.status(201).json(product);
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
+// Update product
+app.put("/api/admin/products/:id", (req, res) => {
+
+    try {
+
+        const id = parseId(req.params.id);
+
+        res.json(updateProduct(id, req.body));
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
+// Activate or deactivate product
+app.patch("/api/admin/products/:id/status", (req, res) => {
+
+    try {
+
+        const id = parseId(req.params.id);
+
+        res.json(
+            setProductActive(id, req.body?.active)
+        );
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
+// Retrieve categories
+app.get("/api/categories", (req, res) => {
+
+    try {
+
+        res.json(getCategories());
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
+// Create category
+app.post("/api/admin/categories", (req, res) => {
+
+    try {
+
+        res.status(201).json(
+            createCategory(req.body)
+        );
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
+// Rename category
+app.put("/api/admin/categories/:id", (req, res) => {
+
+    try {
+
+        const id = parseId(req.params.id);
+
+        res.json(
+            updateCategory(id, req.body)
+        );
+
+    } catch (error) {
+
+        handleProductError(error, res);
+    }
+});
+
 
 app.listen(PORT, "127.0.0.1", () => {
     console.log(`POS server running at http://localhost:${PORT}`);

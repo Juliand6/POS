@@ -16,6 +16,7 @@
     <nav class="navigation">
         <a href="/" class="active">Register</a>
         <a href="/transactions.html">Transactions</a>
+        <a href="/products.html">Products</a>
     </nav>
 </header>
 
@@ -25,12 +26,12 @@
         <section class="products">
             <h2>Products</h2>
 
-            <div class="categories">
-                <button onclick="renderProducts('All')">All</button>
-                <button onclick="renderProducts('Food')">Food</button>
-                <button onclick="renderProducts('Drinks')">Drinks</button>
-                <button onclick="renderProducts('Snacks')">Snacks</button>
-            </div>
+            <div class="categories" id="category-buttons"></div>
+
+                <button class="small-button refresh-products"
+                     onclick="refreshRegisterProducts()">
+                    Refresh Products
+                </button>
 
             <div class="product-grid" id="product-grid"></div>
         </section>

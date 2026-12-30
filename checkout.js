@@ -47,21 +47,22 @@ function buildOrder(items) {
 
     const orderItems = [];
 
-    const findProduct = db.prepare(`
-        SELECT id, name, price
-        FROM products
-        WHERE id = ?
-    `);
+const findProduct = db.prepare(`
+    SELECT id, name, price
+    FROM products
+    WHERE id = ?
+    AND active = 1
+`);
 
     for (const item of items) {
 
         const product = findProduct.get(item.id);
 
-        if (!product) {
-            throw new Error(
-                `Product ${item.id} does not exist.`
-            );
-        }
+       if (!product) {
+    throw new Error(
+        `Product ${item.id} is unavailable.`
+    );
+}
 
         const lineTotal = product.price * item.quantity;
 

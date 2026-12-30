@@ -101,4 +101,37 @@ db.exec(`
 `);
 
 
+// Product administration migration
+const productColumns = db.prepare(
+    "PRAGMA table_info(products)"
+).all();
+
+if (!productColumns.some(column => column.name === "active")) {
+
+    db.exec(`
+        ALTER TABLE products
+        ADD COLUMN active INTEGER NOT NULL DEFAULT 1
+        CHECK(active IN (0, 1))
+    `);
+}
+
+// Categories table
+db.exec(`
+    CREATE TABLE IF NOT EXISTS categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL COLLATE NOCASE UNIQUE
+    ) STRICT;
+
+    CREATE INDEX IF NOT EXISTS idx_products_category
+        ON products(category);
+`);
+
+// Import existing product categories
+db.exec(`
+    INSERT OR IGNORE INTO categories (name)
+    SELECT DISTINCT category
+    FROM products
+`);
+
+
 module.exports = db;
